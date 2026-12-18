@@ -1,48 +1,59 @@
 <!DOCTYPE html>
-<html lang="it">
+<html lang="it" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#2563eb" />
+  <meta name="theme-color" content="#0b1024" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="English Lite" />
-  <title>English Coach Lite</title>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="English AI Coach" />
+  <title>English Coach AI · Nova Edition</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <link rel="icon" href="./icon-192.png" type="image/png" />
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
+  <div class="ambient-bg" aria-hidden="true">
+    <span class="ambient-orb orb-1"></span>
+    <span class="ambient-orb orb-2"></span>
+  </div>
+
   <div class="lite-shell">
     <header class="lite-header">
       <div class="lite-brand">
-        <img src="./icon-192.png" alt="English Coach Lite" />
+        <div class="brand-emblem" aria-hidden="true">⚡</div>
         <div>
-          <strong>English Coach Lite</strong>
-          <span>Offline &middot; A2 &rarr; B2</span>
+          <strong>English Coach <span class="brand-ai-tag">AI</span></strong>
+          <span id="hdrRank">Nova Coach &middot; A2 &rarr; B2</span>
         </div>
       </div>
       <div class="lite-header-pills" id="headerStats">
-        <span class="pill pill-warning" id="hdrStreak">0g</span>
+        <span class="pill pill-warning" id="hdrStreak">&#128293; 0g</span>
         <span class="pill pill-primary" id="hdrXp">0 XP</span>
       </div>
     </header>
 
     <main class="lite-main">
       <section id="view-home" class="lite-view"></section>
+      <section id="view-news" class="lite-view hidden"></section>
       <section id="view-path" class="lite-view hidden"></section>
       <section id="view-srs" class="lite-view hidden"></section>
       <section id="view-settings" class="lite-view hidden"></section>
     </main>
 
-    <nav class="tab-bar" aria-label="Menu mobile">
+    <nav class="tab-bar" aria-label="Menu principale">
       <button type="button" class="tab-btn active" data-tab="home">
-        <span class="tab-ico">&#9728;</span>
+        <span class="tab-ico">&#10024;</span>
         <span>Oggi</span>
       </button>
+      <button type="button" class="tab-btn" data-tab="news">
+        <span class="tab-ico">&#129302;</span>
+        <span>AI News</span>
+        <span class="tab-dot" id="newsTabDot">3</span>
+      </button>
       <button type="button" class="tab-btn" data-tab="path">
-        <span class="tab-ico">&#9776;</span>
+        <span class="tab-ico">&#128640;</span>
         <span>Percorso</span>
       </button>
       <button type="button" class="tab-btn" data-tab="srs">
@@ -65,6 +76,7 @@
       <div class="row-gap-sm">
         <span class="pill pill-warning" id="playCombo">x0</span>
         <span class="pill pill-success" id="playXp">+0</span>
+        <button type="button" class="btn btn-secondary btn-xs hidden" id="btnPlayToggleIt" title="Mostra/Nascondi traduzione italiana">IT: OFF</button>
         <button type="button" class="btn btn-secondary btn-xs" id="btnPlaySfx">Audio</button>
         <button type="button" class="btn btn-secondary btn-xs" id="btnClosePlay">Esci</button>
       </div>
@@ -75,8 +87,12 @@
     <div id="playBody" class="play-body"></div>
   </div>
 
+  <div id="wordPopover" class="word-popover hidden" role="dialog" aria-label="Traduzione parola"></div>
   <div id="toast" class="toast hidden"></div>
 
+  <script src="./mascot.js"></script>
+  <script src="./ai-news.js"></script>
+  <script src="./features.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>

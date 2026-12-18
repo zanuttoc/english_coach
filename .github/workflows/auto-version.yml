@@ -1,0 +1,52 @@
+name: Auto-Bump PWA Version
+
+on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - "version.json"
+      - "README*.md"
+
+permissions:
+  contents: write
+
+jobs:
+  bump-version:
+    runs-on: ubuntu-latest
+    if: "!contains(github.event.head_commit.message, '[skip ci]')"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Update version.json and sw.js cache name
+        run: |
+          SHORT_SHA="${GITHUB_SHA::7}"
+          BUILD_TS="$(date -u +%Y%m%d-%H%M%S)"
+          ISO_TS="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          BUILD_ID="${BUILD_TS}-${SHORT_SHA}"
+
+          node -e "
+            const fs = require('fs');
+            const v = JSON.parse(fs.readFileSync('version.json', 'utf8'));
+            const parts = (v.version || '2.1.0').split('.').map(Number);
+            parts[2] = (parts[2] || 0) + 1;
+            v.version = parts.join('.');
+            v.build = '${BUILD_ID}';
+            v.updated_at = '${ISO_TS}';
+            fs.writeFileSync('version.json', JSON.stringify(v, null, 2) + '\n');
+
+            let sw = fs.readFileSync('sw.js', 'utf8');
+            sw = sw.replace(/const CACHE_NAME = \"[^\"]+\";/, 'const CACHE_NAME = \"english-coach-ai-${BUILD_ID}\";');
+            fs.writeFileSync('sw.js', sw);
+          "
+
+      - name: Commit bumped version
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add version.json sw.js
+          git diff --cached --quiet || git commit -m "chore: auto-bump PWA version [skip ci]"
+          git push

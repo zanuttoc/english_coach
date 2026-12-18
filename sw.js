@@ -1,8 +1,11 @@
-const CACHE_NAME = "english-coach-lite-v1";
+const CACHE_NAME = "english-coach-ai-20261217-2345";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
   "./style.css",
+  "./mascot.js",
+  "./ai-news.js",
+  "./features.js",
   "./app.js",
   "./manifest.webmanifest",
   "./curriculum.json",
@@ -30,9 +33,48 @@ self.addEventListener("activate", (event) => {
   self.clients.claim();
 });
 
+self.addEventListener("message", (event) => {
+  if (event.data && event.data.type === "SKIP_WAITING") {
+    self.skipWaiting();
+  }
+});
+
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
+  const url = new URL(req.url);
+
+  // Never intercept external APIs (live AI news, translations, Ollama/OpenAI)
+  if (url.origin !== self.location.origin) return;
+
+  // Never cache version.json so update checks always hit GitHub Pages
+  if (url.pathname.endsWith("/version.json") || url.pathname === "/version.json") {
+    event.respondWith(fetch(req, { cache: "no-store" }).catch(() => caches.match(req)));
+    return;
+  }
+
+  // Network-First for App Shell (HTML, JS, CSS) so iPhone PWA updates immediately when online
+  const isAppShell =
+    req.mode === "navigate" ||
+    /\.(html|js|css|webmanifest)$/i.test(url.pathname) ||
+    url.pathname.endsWith("/");
+
+  if (isAppShell) {
+    event.respondWith(
+      fetch(req, { cache: "no-cache" })
+        .then((fresh) => {
+          if (fresh && fresh.ok) {
+            const copy = fresh.clone();
+            caches.open(CACHE_NAME).then((c) => c.put(req, copy));
+          }
+          return fresh;
+        })
+        .catch(() => caches.match(req).then((c) => c || caches.match("./index.html")))
+    );
+    return;
+  }
+
+  // Cache-First with background refresh for static icons & curriculum.json
   event.respondWith(
     caches.match(req).then((cached) => {
       if (cached) {

@@ -1,13 +1,13 @@
 {
-  "name": "English Coach Lite",
-  "short_name": "English Lite",
-  "description": "Mini-app offline per praticare inglese A2-B2 su iPhone in 3-5 minuti",
+  "name": "English Coach AI · Nova",
+  "short_name": "English AI",
+  "description": "English Coach con mascotte AI animata Nova, Top 3 AI News quotidiane, quiz in inglese e Flashcards SRS",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#f4f6fb",
-  "theme_color": "#2563eb",
+  "background_color": "#070b18",
+  "theme_color": "#070b18",
   "icons": [
     {
       "src": "./apple-touch-icon.png",
