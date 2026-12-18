@@ -1,4 +1,4 @@
-const CACHE_NAME = "english-coach-ai-20261217-2345";
+const CACHE_NAME = "english-coach-ai-20261218-203034-3e519df";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
